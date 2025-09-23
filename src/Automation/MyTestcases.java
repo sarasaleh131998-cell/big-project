@@ -1,5 +1,10 @@
 package Automation;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.List;
 
@@ -15,13 +20,20 @@ import org.testng.annotations.Test;
 
 public class MyTestcases extends MyData{
 	
+	Connection con ; 
+	
+	Statement stmt ; 
+	
+	ResultSet rs ; 
+	
 	WebDriver driver =new EdgeDriver();
 	String myWebsite="https://automationteststore.com/";
 	String signuppage="https://automationteststore.com/index.php?rt=account/create";
 	
 	@BeforeTest
-	public void mySetup() {
-		
+	public void mySetup() throws SQLException {
+		con = DriverManager.getConnection("jdbc:mysql://localhost:3306/classicmodels","root","P@ssw0rd");
+
 		driver.get(myWebsite);
 		driver.manage().window().maximize();
 driver .manage().timeouts().implicitlyWait(Duration.ofSeconds (3));
@@ -31,7 +43,7 @@ driver .manage().timeouts().implicitlyWait(Duration.ofSeconds (3));
 
 
 
-	@Test(priority=1)
+	@Test(priority=1,enabled=false)
 	public void SignupTest() throws InterruptedException {
 		driver.navigate().to(signuppage);
 		
@@ -45,11 +57,10 @@ driver .manage().timeouts().implicitlyWait(Duration.ofSeconds (3));
 //		
 //		mycolors.add("green"); 
 //		mycolors.add("blue"); 
-//
-//		
 //		
 //		System.out.println(firstNames[0]);
 //		System.out.println(mycolors.get(0));
+		
 		// Webelements
 		WebElement FirstName = 	driver.findElement(By.id("AccountFrm_firstname"));
 		WebElement LastName = 	driver.findElement(By.id("AccountFrm_lastname")); 
@@ -113,7 +124,7 @@ driver .manage().timeouts().implicitlyWait(Duration.ofSeconds (3));
 		Assert.assertEquals(ActualSignUpMessage, ExpectedTextForTheSignUp);
 	}
 	
-	@Test (priority = 2)
+	@Test (priority = 2,enabled=false)
 	public void LogoutTest() throws InterruptedException {
 		
 		Thread.sleep(2000);
@@ -129,8 +140,80 @@ driver .manage().timeouts().implicitlyWait(Duration.ofSeconds (3));
 		
 		//System.out.println(ActualValueForLogout);
 		
-	//my name is sara
+
 		Assert.assertEquals(ActualValueForLogout, true);
+	}
+	
+	@Test (priority=3,enabled=false)
+	public void login() throws InterruptedException {
+		// طرق لاختيار عنصر ال login
+		
+		//driver.findElement(By.linkText("Login or register")).click();
+		//driver.findElement(By.xpath("//a[@href='https://automationteststore.com/index.php?rt=account/login']")).click();
+		
+		//css selector from tool selector hub
+		
+		driver.findElement(By.cssSelector("ul[id='customer_menu_top'] li a")).click();
+        
+		
+		WebElement LoginNameInput = driver.findElement(By.id("loginFrm_loginname"));	
+		WebElement LoginPasswordInput = driver.findElement(By.id("loginFrm_password"));
+		//css selector from tool selector hub
+		WebElement LoginButton =driver.findElement(By.cssSelector("button[title='Login']"));
+
+		
+		
+		LoginNameInput.sendKeys(LOGINAME);
+		LoginPasswordInput.sendKeys(Password);
+		
+		Thread.sleep(5000);
+		
+		LoginButton.click();
+
+		boolean ActualVlaue = driver.getPageSource().contains(welcomemessage);
+		boolean Expectedvalue = true ; 
+		
+		Assert.assertEquals(ActualVlaue, Expectedvalue);
+	}
+	
+	@Test(priority=4)
+	public void Additems() {
+		
+	driver.navigate().to(myWebsite);
+	
+	List<WebElement> AllItems = driver.findElements(By.className("prdocutname"));
+	
+	int RandomIndexForTheItem = rand.nextInt(AllItems.size());
+	
+	AllItems.get(RandomIndexForTheItem).click();
+	
+	// logic one هنا دائما يختار المقاس الاول
+	
+	//if(driver.getCurrentUrl().contains("product_id=116"))
+	//{
+	//WebElement availableoption =driver .findElement(By.id("option344747"));
+	//availableoption.click();
+	//}
+	
+	//logic two
+	while ((driver.getPageSource().contains("Out of Stock"))||(driver.getCurrentUrl().contains("product_id=116"))) {
+		
+		driver.navigate().back();
+		List<WebElement> AlternativeItems = driver.findElements(By.className("prdocutname"));
+		//int AlternativeItem = rand.nextInt(AlternativeItems.size());
+		AlternativeItems.get(15).click();
+		
+	}
+	
+	WebElement AddtocartButton = driver .findElement(By.cssSelector(".cart"));
+	AddtocartButton.click();
+	
+	
+	
+	System.out.println(driver.getCurrentUrl());
+		
+		
+		
 	}
 	
 	@AfterTest 

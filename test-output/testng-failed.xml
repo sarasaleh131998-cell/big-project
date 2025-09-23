@@ -5,9 +5,9 @@
     <classes>
       <class name="Automation.MyTestcases">
         <methods>
-          <include name="logout"/>
           <include name="AfterMyTest"/>
           <include name="mySetup"/>
+          <include name="Additems"/>
         </methods>
       </class> <!-- Automation.MyTestcases -->
     </classes>
